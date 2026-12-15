@@ -98,4 +98,19 @@ app.get('/', async (c) => {
     <p><strong>Total disbursements: $${totals.total}</strong></p>
   `))
 })
+
+app.post('/add', async (c) => {
+  const body = await c.req.parseBody()
+  try {
+    await sql`INSERT INTO disbursements (disb_id, disb_date, account_id, amount)
+              VALUES (${body.disb_id}, ${body.disb_date}, ${body.account_id}, ${body.amount})`
+  } catch (err) {
+    return c.html(layout(`
+      <p>Could not save check no. ${body.disb_id}. Check numbers must be unique,
+         and this one may already be in the journal.</p>
+      <p><a href="/" style="color: yellow">Back to the journal</a></p>
+    `), 400)
+  }
+  return c.redirect('/')
+})
 export default app
