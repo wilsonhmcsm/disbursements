@@ -41,6 +41,15 @@ const layout = (body) => `
   </html>
 `
 
-app.get('/', (c) => c.html(layout('')))
-
+app.get('/', async (c) => {
+  return c.html(layout(`
+    <form method="post" action="/add">
+      <input type="number" name="disb_id" min="1" placeholder="check no." required />
+      <input type="date" name="disb_date" required />
+      <input type="number" name="amount" step="0.01" min="0.01"
+             placeholder="amount" required />
+      <button>add</button>
+    </form>
+  `))
+})
 export default app
