@@ -72,6 +72,7 @@ app.get('/', async (c) => {
   const sumrows = summary.map(s => `
     <tr><td>${s.account_id}</td><td>${s.account_name}</td><td>$${s.total}</td></tr>
   `).join('')
+  const [totals] = await sql`SELECT COALESCE(SUM(amount), 0)::numeric(12,2) AS total FROM disbursements`
   return c.html(layout(`
     <form method="post" action="/add">
       <input type="number" name="disb_id" min="1" placeholder="check no." required />
@@ -94,6 +95,7 @@ app.get('/', async (c) => {
       <tr><th>account no.</th><th>account</th><th>total</th></tr>
       ${sumrows}
     </table>
+    <p><strong>Total disbursements: $${totals.total}</strong></p>
   `))
 })
 export default app
