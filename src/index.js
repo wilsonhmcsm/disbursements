@@ -64,6 +64,14 @@ app.get('/', async (c) => {
       </td>
     </tr>
   `).join('')
+  const summary = await sql`SELECT a.account_id, a.account_name,
+                            COALESCE(SUM(d.amount), 0)::numeric(12,2) AS total
+                            FROM accounts a LEFT JOIN disbursements d ON d.account_id = a.account_id
+                            GROUP BY a.account_id, a.account_name
+                            ORDER BY a.account_id`
+  const sumrows = summary.map(s => `
+    <tr><td>${s.account_id}</td><td>${s.account_name}</td><td>$${s.total}</td></tr>
+  `).join('')
   return c.html(layout(`
     <form method="post" action="/add">
       <input type="number" name="disb_id" min="1" placeholder="check no." required />
@@ -80,6 +88,11 @@ app.get('/', async (c) => {
     <table>
       <tr><th>check no.</th><th>date</th><th>account</th><th>amount</th><th></th></tr>
       ${trs}
+    </table>
+    <h2>Summary by account</h2>
+    <table>
+      <tr><th>account no.</th><th>account</th><th>total</th></tr>
+      ${sumrows}
     </table>
   `))
 })
