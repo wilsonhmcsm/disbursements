@@ -3,10 +3,6 @@ import { sql } from 'bun'
 
 const app = new Hono()
 
-// connection test: count the rows in the accounts table
-app.get('/', async (c) => {
-  const [row] = await sql`SELECT COUNT(*) AS n FROM accounts`
-  return c.text(`Connected to Neon. Rows in accounts: ${row.n}`)
-})
+app.get('/', (c) => c.html('<h1>Cash Disbursements Journal</h1>'))
 
 export default app
