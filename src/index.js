@@ -112,5 +112,11 @@ app.post('/add', async (c) => {
     `), 400)
   }
   return c.redirect('/')
+})  
+
+app.post('/delete', async (c) => {
+  const body = await c.req.parseBody()
+  await sql`DELETE FROM disbursements WHERE disb_id = ${body.disb_id}`
+  return c.redirect('/')
 })
 export default app
